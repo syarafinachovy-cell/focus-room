@@ -161,13 +161,15 @@
     }
 
     .custom-timer-row {
-      display: flex;
+      display: none;
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
       gap: 8px;
       margin-bottom: 14px;
     }
+
+    .custom-timer-row.show { display: flex; }
 
     .custom-sec-input {
       width: 92px;
@@ -414,7 +416,7 @@
             <button class="mode-tab" data-mode="long" data-secs="900">Rehat Panjang (15m)</button>
             <button class="mode-tab" id="customModeBtn" data-mode="custom" data-secs="30">Custom (30s)</button>
           </div>
-          <div class="custom-timer-row">
+          <div class="custom-timer-row" id="customTimerRow">
             <button type="button" class="mini-btn" id="minus5sBtn">-5s</button>
             <input type="number" min="1" max="10800" value="30" class="custom-sec-input" id="customSecInput" aria-label="Detik custom timer" />
             <button type="button" class="mini-btn" id="applyCustomBtn">Set Detik</button>
@@ -501,7 +503,7 @@
         Catatan:
         <a
           class="wa-link"
-          href="https://wa.me/62882006428491?text=hai%20kak%20mau%20minta%20link%20focus%20room%20nya%20dong%20but%20belajar%20%3A%3E"
+          href="https://wa.me/62882006428491?text=hai%20kak%20mau%20minta%20link%20focus%20room%20nya%20dong%20buat%20belajar%20%3A%3E"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -543,6 +545,7 @@
     const startPauseBtn = document.getElementById('startPauseBtn');
     const sessionLabel = document.getElementById('sessionLabel');
     const cycleCount = document.getElementById('cycleCount');
+    const customTimerRow = document.getElementById('customTimerRow');
     const customSecInput = document.getElementById('customSecInput');
     const customModeBtn = document.getElementById('customModeBtn');
     const softAlert = document.getElementById('softAlert');
@@ -552,6 +555,10 @@
     customSecInput.value = savedCustomSecs;
     customModeBtn.dataset.secs = savedCustomSecs;
     customModeBtn.textContent = `Custom (${savedCustomSecs}s)`;
+
+    function syncCustomControls(mode) {
+      customTimerRow.classList.toggle('show', mode === 'custom');
+    }
 
     function updateTimerUI() {
       const m = String(Math.floor(remainingSec / 60)).padStart(2, '0');
@@ -635,6 +642,7 @@
       tab.addEventListener('click', () => {
         document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
         tab.classList.add('active');
+        syncCustomControls(tab.dataset.mode);
         const secs = Number(tab.dataset.secs);
         const label = tab.dataset.mode === 'focus'
           ? 'Mode fokus aktif'
@@ -645,6 +653,8 @@
       });
     });
 
+    syncCustomControls('focus');
+
     document.getElementById('applyCustomBtn').addEventListener('click', () => {
       const val = Math.max(1, Math.min(10800, Number(customSecInput.value) || 30));
       savedCustomSecs = val;
@@ -654,6 +664,7 @@
       customModeBtn.textContent = `Custom (${val}s)`;
       document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
       customModeBtn.classList.add('active');
+      syncCustomControls('custom');
       setTimerSeconds(val, `Mode custom (${val} detik)`);
     });
 
