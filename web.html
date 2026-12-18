@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Chovy Fasya Syarafina" />
+  <title>Focus Room — Lo-Fi Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef3ee;
+      --surface: #f7faf7;
+      --card: #ffffff;
+      --text: #27332b;
+      --muted: #65756a;
+      --border: #dce6dc;
+      --accent: #6c8f78;
+      --accent-soft: #e3ede6;
+      --btn-text: #ffffff;
+      --shadow: 0 12px 30px rgba(39, 51, 43, 0.06);
+    }
+
+    body.warm {
+      --bg: #f6efe8;
+      --surface: #fbf7f3;
+      --card: #fffdfb;
+      --text: #3b312a;
+      --muted: #7c6f65;
+      --border: #eadfd4;
+      --accent: #b67d5e;
+      --accent-soft: #f3e6dc;
+      --btn-text: #ffffff;
+      --shadow: 0 12px 30px rgba(59, 49, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 18px 36px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app { max-width: 1060px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .brand h1 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p { font-size: 0.9rem; color: var(--muted); }
+
+    .theme-toggle {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .theme-btn.active { background: var(--accent); color: var(--btn-text); }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) { .dashboard { grid-template-columns: 1fr; } }
+
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 400;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 500;
+    }
+
+    /* Pomodoro */
+    .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    .mode-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+
+    .mode-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .custom-timer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .custom-sec-input {
+      width: 92px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      text-align: center;
+      outline: none;
+    }
+
+    .custom-sec-input:focus { border-color: var(--accent); }
+
+    .timer-box { text-align: center; padding: 14px 0 20px; }
+
+    .timer-display {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(3.4rem, 9vw, 5rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+
+    .session-meta { font-size: 0.88rem; color: var(--muted); }
+
+    .soft-alert {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 0.84rem;
+      text-align: center;
+      display: none;
+    }
+
+    .soft-alert.show { display: block; }
+
+    .timer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+    .btn-primary {
+      border: none;
+      background: var(--accent);
+      color: var(--btn-text);
+      padding: 11px 26px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    /* Sound Mixer */
+    .sound-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .sound-row {
+      display: grid;
+      grid-template-columns: 125px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 14px;
+    }
+
+    .sound-name { font-size: 0.88rem; font-weight: 500; }
+    input[type="range"] { accent-color: var(--accent); width: 100%; cursor: pointer; }
+
+    .sound-toggle {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .sound-toggle.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--btn-text);
+    }
+
+    /* To-Do */
+    .todo-form, .habit-form { display: flex; gap: 8px; margin-bottom: 14px; }
+
+    .todo-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .todo-input:focus { border-color: var(--accent); }
+
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .todo-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .todo-item.done span { text-decoration: line-through; color: var(--muted); }
+    .todo-item span { flex: 1; }
+
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0 4px;
+    }
+
+    /* Habit Tracker */
+    .habit-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .habit-table th {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 4px 2px 8px;
+      text-align: center;
+    }
+    .habit-table th:first-child { text-align: left; }
+    .habit-table td { padding: 7px 2px; text-align: center; vertical-align: middle; }
+    .habit-table td:first-child {
+      text-align: left;
+      padding-right: 6px;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .habit-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--btn-text);
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .habit-check.done {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .site-footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .credit-badge { font-weight: 600; color: var(--text); }
+
+    .footer-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .wa-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .wa-link:hover { opacity: 0.8; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Focus Room</h1>
+        <p>Ruang tenang buat nugas, kerja, dan jaga ritme harian</p>
+      </div>
+      <div class="theme-toggle" role="group" aria-label="Pilih tema warna">
+        <button class="theme-btn active" data-theme="sage">Sage Green</button>
+        <button class="theme-btn" data-theme="warm">Warm Cream</button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <div class="stack">
+        <!-- Pomodoro -->
+        <section class="card">
+          <div class="card-title">
+            <span>Pomodoro Timer</span>
+            <span class="status-note" id="cycleCount">0 sesi selesai</span>
+          </div>
+          <div class="mode-tabs">
+            <button class="mode-tab active" data-mode="focus" data-secs="1500">Fokus (25m)</button>
+            <button class="mode-tab" data-mode="short" data-secs="300">Istirahat (5m)</button>
+            <button class="mode-tab" data-mode="long" data-secs="900">Rehat Panjang (15m)</button>
+            <button class="mode-tab" id="customModeBtn" data-mode="custom" data-secs="30">Custom (30s)</button>
+          </div>
+          <div class="custom-timer-row">
+            <button type="button" class="mini-btn" id="minus5sBtn">-5s</button>
+            <input type="number" min="1" max="10800" value="30" class="custom-sec-input" id="customSecInput" aria-label="Detik custom timer" />
+            <button type="button" class="mini-btn" id="applyCustomBtn">Set Detik</button>
+            <button type="button" class="mini-btn" id="plus5sBtn">+5s</button>
+          </div>
+          <div class="timer-box">
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="session-meta" id="sessionLabel">Siap mulai satu blok fokus</div>
+            <div class="soft-alert" id="softAlert">🔔 Sesi selesai — ambil napas sebentar ya.</div>
+          </div>
+          <div class="timer-actions">
+            <button class="btn-primary" id="startPauseBtn">Mulai</button>
+            <button class="btn-secondary" id="resetBtn">Reset</button>
+          </div>
+        </section>
+
+        <!-- Lo-Fi & Rain Mixer -->
+        <section class="card">
+          <div class="card-title">
+            <span>Ambient &amp; Lo-Fi Mixer</span>
+            <span class="status-note">Offline audio synth</span>
+          </div>
+          <div class="sound-list">
+            <div class="sound-row">
+              <span class="sound-name">🌧️ Suara Hujan</span>
+              <input type="range" min="0" max="1" step="0.02" value="0.55" data-sound="rain">
+              <button class="sound-toggle" data-toggle="rain">Play</button>
+            </div>
+            <div class="sound-row">
+              <span class="sound-name">🍃 Angin Lembut</span>
+              <input type="range" min="0" max="1" step="0.02" value="0.6" data-sound="wind">
+              <button class="sound-toggle" data-toggle="wind">Play</button>
+            </div>
+            <div class="sound-row">
+              <span class="sound-name">🎹 Lo-Fi Chords</span>
+              <input type="range" min="0" max="1" step="0.02" value="0.6" data-sound="lofi">
+              <button class="sound-toggle" data-toggle="lofi">Play</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <!-- Daily To-Do -->
+        <section class="card">
+          <div class="card-title">
+            <span>To-Do Hari Ini</span>
+            <span class="status-note" id="todoProgress">0/0 selesai</span>
+          </div>
+          <form class="todo-form" id="todoForm">
+            <input class="todo-input" id="todoInput" type="text" placeholder="Tambah target kecil hari ini..." required />
+            <button class="btn-primary" type="submit" style="padding:10px 16px;">Tambah</button>
+          </form>
+          <ul class="todo-list" id="todoList"></ul>
+        </section>
+
+        <!-- Weekly Habit Tracker -->
+        <section class="card">
+          <div class="card-title">
+            <span>Weekly Habit</span>
+            <button class="mini-btn" type="button" id="resetHabitsBtn">Reset Minggu</button>
+          </div>
+          <form class="habit-form" id="habitForm">
+            <input class="todo-input" id="habitInput" type="text" placeholder="Habit baru, misal: Latihan hitung cepat..." required />
+            <button class="btn-secondary" type="submit" style="padding:10px 14px;">+ Habit</button>
+          </form>
+          <table class="habit-table">
+            <thead>
+              <tr>
+                <th>Kebiasaan</th>
+                <th>Sn</th><th>Sl</th><th>Rb</th><th>Km</th><th>Jm</th><th>Sb</th><th>Mg</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="habitBody"></tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span class="credit-badge">by chovy fasya syarafina</span>
+      <p class="footer-note">
+        Catatan:
+        <a
+          class="wa-link"
+          href="https://wa.me/62882006428491?text=hai%20kak%20mau%20minta%20link%20focus%20room%20nya%20dong%20but%20belajar%20%3A%3E"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Kalau mau web ini buat belajar, klik di sini buat minta link-nya
+        </a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // Theme
+    const themeBtns = document.querySelectorAll('.theme-btn');
+    const savedTheme = localStorage.getItem('focus_theme') || 'sage';
+    function applyTheme(theme) {
+      document.body.classList.toggle('warm', theme === 'warm');
+      themeBtns.forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+      localStorage.setItem('focus_theme', theme);
+    }
+    themeBtns.forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.theme)));
+    applyTheme(savedTheme);
+
+    // Cross-tab sync (browser yang sama)
+    const timerChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('focus_room_timer_v1') : null;
+
+    // Audio Context bersama
+    let audioCtx = null;
+    async function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+    }
+
+    // Pomodoro (dalam detik)
+    let modeSecs = 1500;
+    let remainingSec = modeSecs;
+    let timerId = null;
+    let completedSessions = Number(localStorage.getItem('focus_sessions') || 0);
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const startPauseBtn = document.getElementById('startPauseBtn');
+    const sessionLabel = document.getElementById('sessionLabel');
+    const cycleCount = document.getElementById('cycleCount');
+    const customSecInput = document.getElementById('customSecInput');
+    const customModeBtn = document.getElementById('customModeBtn');
+    const softAlert = document.getElementById('softAlert');
+    let alertTimeout = null;
+
+    let savedCustomSecs = Number(localStorage.getItem('focus_custom_secs') || 30);
+    customSecInput.value = savedCustomSecs;
+    customModeBtn.dataset.secs = savedCustomSecs;
+    customModeBtn.textContent = `Custom (${savedCustomSecs}s)`;
+
+    function updateTimerUI() {
+      const m = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+      const s = String(remainingSec % 60).padStart(2, '0');
+      timerDisplay.textContent = `${m}:${s}`;
+      document.title = `${m}:${s} — Focus Room`;
+      cycleCount.textContent = `${completedSessions} sesi selesai`;
+    }
+
+    function showSoftAlert(text) {
+      softAlert.textContent = text;
+      softAlert.classList.add('show');
+      clearTimeout(alertTimeout);
+      alertTimeout = setTimeout(() => softAlert.classList.remove('show'), 9000);
+    }
+
+    async function playChime() {
+      try {
+        await ensureAudio();
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, i) => {
+          const startAt = audioCtx.currentTime + i * 0.24;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, startAt);
+
+          gain.gain.setValueAtTime(0.0001, startAt);
+          gain.gain.linearRampToValueAtTime(0.14, startAt + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.9);
+
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(startAt);
+          osc.stop(startAt + 0.95);
+        });
+      } catch (_) {}
+    }
+
+    function triggerDoneAlert(fromBroadcast = false) {
+      if (!fromBroadcast) {
+        completedSessions++;
+        localStorage.setItem('focus_sessions', completedSessions);
+        localStorage.setItem('focus_last_done_at', String(Date.now()));
+        timerChannel?.postMessage({ type: 'TIMER_DONE', sessions: completedSessions });
+      }
+      cycleCount.textContent = `${completedSessions} sesi selesai`;
+      sessionLabel.textContent = 'Sesi selesai! Ambil napas dulu.';
+      showSoftAlert('🔔 Sesi selesai — ambil napas sebentar ya.');
+      playChime();
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('Focus Room', {
+            body: 'Sesi timer sudah selesai. Balik ke tab Focus Room ya.',
+            silent: false
+          });
+        } catch (_) {}
+      }
+    }
+
+    timerChannel?.addEventListener('message', (ev) => {
+      if (ev.data?.type === 'TIMER_DONE') {
+        completedSessions = Number(ev.data.sessions || completedSessions);
+        triggerDoneAlert(true);
+      }
+    });
+
+    function setTimerSeconds(secs, labelText = 'Timer diperbarui') {
+      const clamped = Math.max(1, Math.min(10800, Number(secs) || 30));
+      clearInterval(timerId);
+      timerId = null;
+      startPauseBtn.textContent = 'Mulai';
+      modeSecs = clamped;
+      remainingSec = modeSecs;
+      sessionLabel.textContent = labelText;
+      softAlert.classList.remove('show');
+      updateTimerUI();
+    }
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const secs = Number(tab.dataset.secs);
+        const label = tab.dataset.mode === 'focus'
+          ? 'Mode fokus aktif'
+          : tab.dataset.mode === 'custom'
+            ? `Mode custom (${secs} detik)`
+            : 'Waktu istirahat';
+        setTimerSeconds(secs, label);
+      });
+    });
+
+    document.getElementById('applyCustomBtn').addEventListener('click', () => {
+      const val = Math.max(1, Math.min(10800, Number(customSecInput.value) || 30));
+      savedCustomSecs = val;
+      localStorage.setItem('focus_custom_secs', val);
+      customSecInput.value = val;
+      customModeBtn.dataset.secs = val;
+      customModeBtn.textContent = `Custom (${val}s)`;
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+      customModeBtn.classList.add('active');
+      setTimerSeconds(val, `Mode custom (${val} detik)`);
+    });
+
+    document.getElementById('plus5sBtn').addEventListener('click', () => {
+      remainingSec = Math.min(10800, remainingSec + 5);
+      sessionLabel.textContent = 'Ditambah 5 detik';
+      updateTimerUI();
+    });
+
+    document.getElementById('minus5sBtn').addEventListener('click', () => {
+      remainingSec = Math.max(1, remainingSec - 5);
+      sessionLabel.textContent = 'Dikurangi 5 detik';
+      updateTimerUI();
+    });
+
+    startPauseBtn.addEventListener('click', async () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        startPauseBtn.textContent = 'Lanjut';
+        sessionLabel.textContent = 'Dijeda sebentar';
+      } else {
+        await ensureAudio();
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().catch(() => {});
+        }
+        softAlert.classList.remove('show');
+        startPauseBtn.textContent = 'Jeda';
+        sessionLabel.textContent = 'Sedang berjalan...';
+        timerId = setInterval(() => {
+          remainingSec--;
+          if (remainingSec <= 0) {
+            clearInterval(timerId);
+            timerId = null;
+            startPauseBtn.textContent = 'Mulai';
+            triggerDoneAlert(false);
+            remainingSec = modeSecs;
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      setTimerSeconds(modeSecs, 'Timer direset');
+    });
+
+    updateTimerUI();
+
+    // Ambient & Lo-Fi Web Audio Synth
+    const soundState = {
+      rain: { active: false, volume: 0.55, gain: null, src: null },
+      wind: { active: false, volume: 0.6, gain: null, src: null, lfo: null },
+      lofi: { active: false, volume: 0.6, gain: null, interval: null }
+    };
+
+    function createNoiseBuffer(type) {
+      const length = audioCtx.sampleRate * 3;
+      const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        if (type === 'rain') {
+          b0 = 0.99765 * b0 + white * 0.0990460;
+          b1 = 0.96300 * b1 + white * 0.2965164;
+          b2 = 0.57000 * b2 + white * 1.0526913;
+          data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.18;
+        } else {
+          b0 = (b0 + 0.035 * white) / 1.035;
+          data[i] = b0 * 2.2;
+        }
+      }
+      return buffer;
+    }
+
+    function startRain() {
+      const src = audioCtx.createBufferSource();
+      src.buffer = createNoiseBuffer('rain');
+      src.loop = true;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.value = 600;
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 4200;
+      const gain = audioCtx.createGain();
+      gain.gain.value = soundState.rain.volume * 0.65;
+      src.connect(hp).connect(lp).connect(gain).connect(audioCtx.destination);
+      src.start();
+      soundState.rain.src = src; soundState.rain.gain = gain;
+    }
+
+    function startWind() {
+      const src = audioCtx.createBufferSource();
+      src.buffer = createNoiseBuffer('wind');
+      src.loop = true;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 1.1;
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.type = 'sine'; lfo.frequency.value = 0.14; lfoGain.gain.value = 260;
+      lfo.connect(lfoGain).connect(bp.frequency);
+      const gain = audioCtx.createGain();
+      gain.gain.value = soundState.wind.volume * 0.85;
+      src.connect(bp).connect(gain).connect(audioCtx.destination);
+      src.start(); lfo.start();
+      soundState.wind.src = src; soundState.wind.lfo = lfo; soundState.wind.gain = gain;
+    }
+
+    function startLofiChords() {
+      const chords = [
+        [261.63, 329.63, 392.0, 493.88],
+        [220.0, 261.63, 329.63, 392.0],
+        [174.61, 220.0, 261.63, 349.23],
+        [196.0, 246.94, 293.66, 392.0]
+      ];
+      let idx = 0;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass'; filter.frequency.value = 1500;
+      const master = audioCtx.createGain();
+      master.gain.value = soundState.lofi.volume * 0.35;
+      filter.connect(master).connect(audioCtx.destination);
+      soundState.lofi.gain = master;
+
+      const playChord = () => {
+        if (!soundState.lofi.active || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        chords[idx % chords.length].forEach((freq, nIdx) => {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = nIdx === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(0.18, now + 0.25);
+          env.gain.setTargetAtTime(0.0001, now + 1.6, 0.75);
+          osc.connect(env).connect(filter);
+          osc.start(now); osc.stop(now + 3.5);
+        });
+        idx++;
+      };
+      playChord();
+      soundState.lofi.interval = setInterval(playChord, 3400);
+    }
+
+    document.querySelectorAll('[data-toggle]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        await ensureAudio();
+        const key = btn.dataset.toggle;
+        const st = soundState[key];
+        st.active = !st.active;
+        btn.classList.toggle('on', st.active);
+        btn.textContent = st.active ? 'Stop' : 'Play';
+        if (st.active) {
+          if (key === 'rain') startRain();
+          if (key === 'wind') startWind();
+          if (key === 'lofi') startLofiChords();
+        } else {
+          if (st.src) { try { st.src.stop(); } catch (_) {} st.src = null; }
+          if (st.lfo) { try { st.lfo.stop(); } catch (_) {} st.lfo = null; }
+          if (st.interval) { clearInterval(st.interval); st.interval = null; }
+          st.gain = null;
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-sound]').forEach(slider => {
+      slider.addEventListener('input', () => {
+        const key = slider.dataset.sound;
+        const val = Number(slider.value);
+        soundState[key].volume = val;
+        if (soundState[key].gain) {
+          const mult = key === 'rain' ? 0.65 : key === 'wind' ? 0.85 : 0.35;
+          soundState[key].gain.gain.value = val * mult;
+        }
+      });
+    });
+
+    // To-Do List
+    const TODO_KEY = 'focus_todos_v1';
+    let todos = JSON.parse(localStorage.getItem(TODO_KEY) || '[]');
+    const todoList = document.getElementById('todoList');
+    const todoProgress = document.getElementById('todoProgress');
+
+    function renderTodos() {
+      todoList.innerHTML = '';
+      todos.forEach((item, i) => {
+        const li = document.createElement('li');
+        li.className = 'todo-item' + (item.done ? ' done' : '');
+        li.innerHTML = `
+          <input type="checkbox" ${item.done ? 'checked' : ''} />
+          <span>${item.text}</span>
+          <button class="del-btn" title="Hapus">×</button>
+        `;
+        li.querySelector('input').addEventListener('change', () => { todos[i].done = !todos[i].done; saveTodos(); });
+        li.querySelector('.del-btn').addEventListener('click', () => { todos.splice(i, 1); saveTodos(); });
+        todoList.appendChild(li);
+      });
+      const doneCount = todos.filter(t => t.done).length;
+      todoProgress.textContent = `${doneCount}/${todos.length} selesai`;
+    }
+
+    function saveTodos() {
+      localStorage.setItem(TODO_KEY, JSON.stringify(todos));
+      renderTodos();
+    }
+
+    document.getElementById('todoForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('todoInput');
+      const text = input.value.trim();
+      if (!text) return;
+      todos.unshift({ text, done: false });
+      input.value = '';
+      saveTodos();
+    });
+    renderTodos();
+
+    // Weekly Habit Tracker
+    const HABIT_KEY = 'focus_habits_v1';
+    let habits = JSON.parse(localStorage.getItem(HABIT_KEY) || 'null') || [
+      { name: 'Minum air 2L', days: [false,false,false,false,false,false,false] },
+      { name: 'Baca / belajar 30m', days: [false,false,false,false,false,false,false] }
+    ];
+    const habitBody = document.getElementById('habitBody');
+
+    function saveHabits() {
+      localStorage.setItem(HABIT_KEY, JSON.stringify(habits));
+      renderHabits();
+    }
+
+    function renderHabits() {
+      habitBody.innerHTML = '';
+      habits.forEach((h, hIdx) => {
+        const tr = document.createElement('tr');
+        const cells = h.days.map((done, dIdx) => `
+          <td>
+            <button type="button" class="habit-check ${done ? 'done' : ''}" data-h="${hIdx}" data-d="${dIdx}">${done ? '✓' : ''}</button>
+          </td>
+        `).join('');
+        tr.innerHTML = `<td>${h.name}</td>${cells}<td><button type="button" class="del-btn" data-del="${hIdx}">×</button></td>`;
+        habitBody.appendChild(tr);
+      });
+
+      habitBody.querySelectorAll('.habit-check').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const hIdx = Number(btn.dataset.h);
+          const dIdx = Number(btn.dataset.d);
+          habits[hIdx].days[dIdx] = !habits[hIdx].days[dIdx];
+          saveHabits();
+        });
+      });
+
+      habitBody.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          habits.splice(Number(btn.dataset.del), 1);
+          saveHabits();
+        });
+      });
+    }
+
+    document.getElementById('habitForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('habitInput');
+      const name = input.value.trim();
+      if (!name) return;
+      habits.push({ name, days: [false,false,false,false,false,false,false] });
+      input.value = '';
+      saveHabits();
+    });
+
+    document.getElementById('resetHabitsBtn').addEventListener('click', () => {
+      habits = habits.map(h => ({ ...h, days: [false,false,false,false,false,false,false] }));
+      saveHabits();
+    });
+
+    renderHabits();
+  </script>
+</body>
+</html>
